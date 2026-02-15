@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Administrativo</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0c0c0f;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.card {
+  background: #111827;
+  padding: 20px;
+  margin: 12px 0;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.6);
+}
+
+.loading {
+  text-align: center;
+  opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Painel de Clientes</h1>
+
+<div id="lista" class="loading">
+Carregando clientes...
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyApqv75JTH1SGVcG-cpwDfAiubyVxdg8Ak",
+  authDomain: "detetive-9a470.firebaseapp.com",
+  projectId: "detetive-9a470",
+  storageBucket: "detetive-9a470.firebasestorage.app",
+  messagingSenderId: "1032725173222",
+  appId: "1:1032725173222:web:7c6631161aa4b998a2fc27"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const lista = document.getElementById("lista");
+lista.innerHTML = "";
+
+const q = query(collection(db, "clientes"), orderBy("data", "desc"));
+const querySnapshot = await getDocs(q);
+
+if (querySnapshot.empty) {
+  lista.innerHTML = "<p class='loading'>Nenhum cliente encontrado.</p>";
+} else {
+  querySnapshot.forEach((doc) => {
+    const d = doc.data();
+
+    lista.innerHTML += `
+      <div class="card">
+        <b>Nome:</b> ${d.nome || "-"}<br>
+        <b>Telefone:</b> ${d.telefone || "-"}<br>
+        <b>Email:</b> ${d.email || "-"}<br>
+        <b>Mensagem:</b> ${d.mensagem || "-"}
+      </div>
+    `;
+  });
+}
+
+</script>
+
+</body>
+</html>
